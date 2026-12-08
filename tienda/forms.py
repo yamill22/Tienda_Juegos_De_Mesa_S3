@@ -1,4 +1,6 @@
 from django import forms
+from django.contrib.auth.forms import UserCreationForm
+from django.contrib.auth.models import User
 
 
 class FormVenta(forms.Form):
@@ -40,3 +42,36 @@ class FormVenta(forms.Form):
             )
 
         return cantidad
+
+class FormRegistro(UserCreationForm):
+
+    email = forms.EmailField(
+        label='Correo electrónico',
+        required=True,
+        widget=forms.EmailInput(attrs={'class': 'form-control'})
+    )
+
+    first_name = forms.CharField(
+        label='Nombre',
+        max_length=150,
+        required=True,
+        widget=forms.TextInput(attrs={'class': 'form-control'})
+    )
+
+    class Meta:
+        model = User
+        fields = ('username', 'first_name', 'email')
+
+        widgets = {
+            'username': forms.TextInput(attrs={'class': 'form-control'}),
+        }
+
+    def clean_email(self):
+        correo = self.cleaned_data['email'].strip().lower()
+
+        if User.objects.filter(email__iexact=correo).exists():
+            raise forms.ValidationError(
+                'Este correo electrónico ya está registrado.'
+            )
+
+        return correo

@@ -3,7 +3,27 @@ from django.db.models import F
 from django.shortcuts import get_object_or_404, redirect, render
 
 from tienda.models import Categoria, Juego, Pedido
-from tienda.forms import FormVenta
+from tienda.forms import FormVenta, FormRegistro
+
+
+def registro(request):
+    if request.method == 'POST':
+        form = FormRegistro(request.POST)
+
+        if form.is_valid():
+            form.save()
+
+            return render(request, 'registro.html', {
+                'form': FormRegistro(),
+                'registro_exitoso': True,
+            })
+    else:
+        form = FormRegistro()
+
+    return render(request, 'registro.html', {
+        'form': form,
+    })
+
 
 def catalogo(request):
     juegos = Juego.objects.filter(disponible=True).select_related('categoria').order_by('nombre')
