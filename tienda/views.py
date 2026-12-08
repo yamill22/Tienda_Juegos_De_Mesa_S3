@@ -5,6 +5,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from tienda.models import Categoria, Juego, Pedido
 from tienda.forms import FormVenta, FormRegistro
 
+from django.urls import reverse
 
 def registro(request):
     if request.method == 'POST':
@@ -47,6 +48,12 @@ def catalogo(request):
 
 def detalle_juego(request, juego_id):
     if request.method == 'POST':
+
+        if not request.user.is_authenticated:
+            return redirect(
+                f"{reverse('login')}?next={reverse('detalle', args=[juego_id])}"
+            )
+
         with transaction.atomic():
             juego = get_object_or_404(
                 Juego.objects.select_related('categoria'),
