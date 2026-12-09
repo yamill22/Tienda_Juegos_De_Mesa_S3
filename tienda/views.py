@@ -7,6 +7,8 @@ from tienda.forms import FormVenta, FormRegistro
 
 from django.urls import reverse
 
+from django.contrib.auth.decorators import login_required
+
 def registro(request):
     if request.method == 'POST':
         form = FormRegistro(request.POST)
@@ -98,6 +100,17 @@ def detalle_juego(request, juego_id):
     return render(request, 'detalle.html', {
         'juego': juego,
         'form': form,
+    })
+
+
+@login_required
+def mis_pedidos(request):
+    pedidos = Pedido.objects.filter(
+        usuario=request.user
+    ).select_related('juego').order_by('-fecha_pedido')
+
+    return render(request, 'mis_pedidos.html', {
+        'pedidos': pedidos,
     })
 
 
