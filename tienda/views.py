@@ -73,9 +73,10 @@ def detalle_juego(request, juego_id):
 
                 if stock_actualizado:
                     pedido = Pedido.objects.create(
+                        usuario=request.user,
                         juego=juego,
-                        nombre_cliente=form.cleaned_data['nombre_cliente'],
-                        correo=form.cleaned_data['correo'],
+                        nombre_cliente=request.user.first_name or request.user.username,
+                        correo=request.user.email,
                         telefono=form.cleaned_data['telefono'],
                         cantidad=cantidad,
                     )

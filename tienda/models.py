@@ -1,6 +1,7 @@
 from django.db import models
 from django.core.validators import MinValueValidator, MaxValueValidator
 import random
+from django.conf import settings
 
 class Categoria(models.Model):
 
@@ -34,6 +35,13 @@ def generar_codigo_pedido():
 
 class Pedido(models.Model):
     juego = models.ForeignKey(Juego, on_delete=models.CASCADE)
+
+    usuario = models.ForeignKey(
+    settings.AUTH_USER_MODEL,
+    on_delete=models.PROTECT,
+    related_name='pedidos'
+)
+
     nombre_cliente = models.CharField(max_length=100)
     correo = models.EmailField()
     telefono = models.CharField(max_length=20)
