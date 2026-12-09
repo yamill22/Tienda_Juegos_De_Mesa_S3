@@ -114,9 +114,11 @@ def mis_pedidos(request):
     })
 
 
+@login_required
 def comprobante_pedido(request, codigo):
     pedido = get_object_or_404(
         Pedido.objects.select_related('juego'),
         codigo=codigo,
+        usuario=request.user,
     )
     return render(request, 'comprobante.html', {'pedido': pedido})
