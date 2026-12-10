@@ -12,12 +12,27 @@ class CategoriaListAPIView(ListAPIView):
 
 
 class JuegoListAPIView(ListAPIView):
-    queryset = Juego.objects.filter(
-        disponible=True
-    ).select_related('categoria').order_by('nombre')
-
     serializer_class = JuegoSerializer
     permission_classes = [AllowAny]
+
+    def get_queryset(self):
+        queryset = Juego.objects.filter(
+            disponible=True
+        ).select_related('categoria').order_by('nombre')
+
+        categoria = self.request.query_params.get('categoria')
+        buscar = self.request.query_params.get('buscar', '').strip()
+
+        if categoria:
+            if categoria.isdigit():
+                queryset = queryset.filter(categoria_id=int(categoria))
+            else:
+                return queryset.none()
+
+        if buscar:
+            queryset = queryset.filter(nombre__icontains=buscar)
+
+        return queryset
 
 
 class JuegoDetailAPIView(RetrieveAPIView):
