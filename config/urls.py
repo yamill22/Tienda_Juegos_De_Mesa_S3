@@ -1,6 +1,6 @@
 
 from django.contrib import admin
-from django.urls import path
+from django.urls import path, include
 from django.conf import settings
 from django.conf.urls.static import static
 from tienda import views
@@ -15,6 +15,7 @@ urlpatterns = [
     path('detalle/<int:juego_id>/', views.detalle_juego, name='detalle'),
     path('comprobante/<str:codigo>/', views.comprobante_pedido, name='comprobante'),
     path('mis-pedidos/', views.mis_pedidos, name='mis_pedidos'),
+    path('api/', include('tienda.api_urls')),
     path('', views.catalogo, name='catalogo'),
 
 ]
