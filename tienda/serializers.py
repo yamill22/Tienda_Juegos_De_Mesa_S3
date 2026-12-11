@@ -1,5 +1,8 @@
 from rest_framework import serializers
 from tienda.models import Categoria, Juego, Pedido
+from django.db import transaction
+from django.db.models import F
+from tienda.forms import FormVenta
 
 
 class CategoriaSerializer(serializers.ModelSerializer):
@@ -75,3 +78,68 @@ class PedidoSerializer(serializers.ModelSerializer):
             'total',
         ]
         read_only_fields = fields
+
+
+class PedidoCreateSerializer(serializers.Serializer):
+
+    juego = serializers.PrimaryKeyRelatedField(
+        queryset=Juego.objects.filter(disponible=True)
+    )
+
+    telefono = serializers.CharField(max_length=20)
+
+    cantidad = serializers.IntegerField(
+        min_value=1,
+        max_value=5
+    )
+
+    def validate(self, attrs):
+        form = FormVenta(
+            data={
+                'telefono': attrs['telefono'],
+                'cantidad': attrs['cantidad'],
+            },
+            juego=attrs['juego']
+        )
+
+        if not form.is_valid():
+            raise serializers.ValidationError(form.errors)
+
+        attrs['cantidad'] = form.cleaned_data['cantidad']
+        attrs['telefono'] = form.cleaned_data['telefono']
+
+        return attrs
+
+    def create(self, validated_data):
+        request = self.context['request']
+        juego = validated_data['juego']
+        cantidad = validated_data['cantidad']
+
+        with transaction.atomic():
+
+            stock_actualizado = Juego.objects.filter(
+                pk=juego.pk,
+                disponible=True,
+                stock__gte=cantidad,
+            ).update(stock=F('stock') - cantidad)
+
+            if not stock_actualizado:
+                juego.refresh_from_db(fields=['stock', 'disponible'])
+
+                if not juego.disponible:
+                    raise serializers.ValidationError({
+                        'juego': 'Este juego no está disponible.'
+                    })
+
+                raise serializers.ValidationError({
+                    'cantidad': f'Solo hay {juego.stock} unidades disponibles.'
+                })
+
+            return Pedido.objects.create(
+                usuario=request.user,
+                juego=juego,
+                nombre_cliente=request.user.first_name or request.user.username,
+                correo=request.user.email,
+                telefono=validated_data['telefono'],
+                cantidad=cantidad,
+            )
