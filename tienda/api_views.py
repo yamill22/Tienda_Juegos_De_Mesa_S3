@@ -1,8 +1,8 @@
 from rest_framework.generics import ListAPIView, RetrieveAPIView
-from rest_framework.permissions import AllowAny
+from rest_framework.permissions import AllowAny, IsAuthenticated
 
-from tienda.models import Categoria, Juego
-from tienda.serializers import CategoriaSerializer, JuegoSerializer
+from tienda.models import Categoria, Juego, Pedido
+from tienda.serializers import CategoriaSerializer, JuegoSerializer, PedidoSerializer
 
 
 class CategoriaListAPIView(ListAPIView):
@@ -42,3 +42,22 @@ class JuegoDetailAPIView(RetrieveAPIView):
 
     serializer_class = JuegoSerializer
     permission_classes = [AllowAny]
+
+class PedidoListAPIView(ListAPIView):
+    serializer_class = PedidoSerializer
+    permission_classes = [IsAuthenticated]
+
+    def get_queryset(self):
+        return Pedido.objects.filter(
+            usuario=self.request.user
+        ).select_related('juego').order_by('-fecha_pedido')
+
+
+class PedidoDetailAPIView(RetrieveAPIView):
+    serializer_class = PedidoSerializer
+    permission_classes = [IsAuthenticated]
+
+    def get_queryset(self):
+        return Pedido.objects.filter(
+            usuario=self.request.user
+        ).select_related('juego')

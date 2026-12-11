@@ -1,5 +1,5 @@
 from rest_framework import serializers
-from tienda.models import Categoria, Juego
+from tienda.models import Categoria, Juego, Pedido
 
 
 class CategoriaSerializer(serializers.ModelSerializer):
@@ -47,3 +47,31 @@ class JuegoSerializer(serializers.ModelSerializer):
             'agotado',
             'imagen',
         ]
+
+
+class PedidoSerializer(serializers.ModelSerializer):
+
+    juego = serializers.CharField(
+        source='juego.nombre',
+        read_only=True
+    )
+
+    total = serializers.SerializerMethodField()
+
+    def get_total(self, obj):
+        return obj.juego.precio * obj.cantidad
+
+    class Meta:
+        model = Pedido
+        fields = [
+            'id',
+            'codigo',
+            'juego',
+            'nombre_cliente',
+            'correo',
+            'telefono',
+            'cantidad',
+            'fecha_pedido',
+            'total',
+        ]
+        read_only_fields = fields
