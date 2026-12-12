@@ -143,3 +143,9 @@ class PedidoCreateSerializer(serializers.Serializer):
                 telefono=validated_data['telefono'],
                 cantidad=cantidad,
             )
+
+class JuegoUpdateSerializer(serializers.ModelSerializer):
+
+    class Meta:
+        model = Juego
+        fields = ['precio', 'stock', 'disponible']

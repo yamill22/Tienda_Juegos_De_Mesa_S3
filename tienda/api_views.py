@@ -1,8 +1,8 @@
-from rest_framework.generics import ListAPIView, ListCreateAPIView, RetrieveAPIView
-from rest_framework.permissions import AllowAny, IsAuthenticated
+from rest_framework.generics import ListAPIView, ListCreateAPIView, RetrieveAPIView, RetrieveUpdateAPIView
+from rest_framework.permissions import AllowAny, IsAuthenticated, IsAdminUser
 
 from tienda.models import Categoria, Juego, Pedido
-from tienda.serializers import CategoriaSerializer, JuegoSerializer, PedidoSerializer, PedidoCreateSerializer
+from tienda.serializers import CategoriaSerializer, JuegoSerializer, PedidoSerializer, PedidoCreateSerializer, JuegoUpdateSerializer
 
 
 class CategoriaListAPIView(ListAPIView):
@@ -35,13 +35,28 @@ class JuegoListAPIView(ListAPIView):
         return queryset
 
 
-class JuegoDetailAPIView(RetrieveAPIView):
-    queryset = Juego.objects.filter(
-        disponible=True
-    ).select_related('categoria')
+class JuegoDetailAPIView(RetrieveUpdateAPIView):
+    http_method_names = ['get', 'patch', 'head', 'options']
 
-    serializer_class = JuegoSerializer
-    permission_classes = [AllowAny]
+    def get_permissions(self):
+        if self.request.method == 'PATCH':
+            return [IsAdminUser()]
+
+        return [AllowAny()]
+
+    def get_queryset(self):
+        queryset = Juego.objects.select_related('categoria')
+
+        if self.request.user.is_authenticated and self.request.user.is_staff:
+            return queryset
+
+        return queryset.filter(disponible=True)
+
+    def get_serializer_class(self):
+        if self.request.method == 'PATCH':
+            return JuegoUpdateSerializer
+
+        return JuegoSerializer
 
 
 
