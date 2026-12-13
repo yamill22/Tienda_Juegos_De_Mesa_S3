@@ -18,7 +18,7 @@ class JuegoAdmin(admin.ModelAdmin):
 class PedidoAdmin(admin.ModelAdmin):
     list_display = ['codigo', 'juego', 'usuario', 'nombre_cliente', 'cantidad', 'fecha_pedido']
     list_filter = ['juego']
-    search_fields = ['nombre_cliente', 'correo', 'usuario_username']
+    search_fields = ['nombre_cliente', 'correo', 'usuario__username']
 
 
 
